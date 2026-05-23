@@ -1,0 +1,31 @@
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import IsolationForest
+
+# 1. Criando dados fictícios (1000 transações normais)
+np.random.seed(42)
+transacoes_normais = np.random.normal(loc=50, scale=15, size=(1000, 2)) # Valor médio de R$50
+
+# 2. Criando 10 anomalias (valores absurdamente altos ou padrões estranhos)
+anomalias = np.random.uniform(low=200, high=500, size=(10, 2))
+
+# Combinando tudo em um DataFrame
+dados = np.vstack([transacoes_normais, anomalias])
+df = pd.DataFrame(dados, columns=['Valor_Transacao', 'Vezes_No_Dia'])
+
+# 3. Treinando o Modelo Isolation Forest
+# O parâmetro 'contamination' define a proporção estimada de anomalias nos dados (aqui, ~1%)
+modelo = IsolationForest(contamination=0.01, random_state=42)
+modelo.fit(df)
+
+# 4. Fazendo as previsões
+# O modelo retorna 1 para dados normais e -1 para anomalias (outliers)
+df['Resultado'] = modelo.predict(df)
+df['Status'] = df['Resultado'].apply(lambda x: 'Anomalia' if x == -1 else 'Normal')
+
+# 5. Visualizando os resultados encontrados
+print("Resumo da detecção:")
+print(df['Status'].value_counts())
+
+print("\nAlgumas das anomalias detectadas:")
+print(df[df['Status'] == 'Anomalia'].head())
